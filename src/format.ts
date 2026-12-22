@@ -7,8 +7,9 @@ export const day = (iso: string) => part(iso, { month: 'short', day: 'numeric' }
 export const longDay = (iso: string) => part(iso, { weekday: 'long', month: 'long', day: 'numeric' })
 export const monthName = (month: string) => part(`${month}-01`, { month: 'long', year: 'numeric' })
 
+/** "Mar 12 to 15", joined with non-breaking spaces so it never splits across lines. */
 export const range = ({ start, end }: Stay) =>
-  start.slice(0, 7) === end.slice(0, 7) ? `${day(start)} to ${Number(end.slice(8))}` : `${day(start)} to ${day(end)}`
+  `${day(start)} to ${start.slice(0, 7) === end.slice(0, 7) ? Number(end.slice(8)) : day(end)}`.replaceAll(' ', '\u00a0')
 
 export const money = (amount: number) =>
   amount.toLocaleString('en-US', {

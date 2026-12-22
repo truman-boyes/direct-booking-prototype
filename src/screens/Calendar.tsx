@@ -42,7 +42,7 @@ export function Calendar({ trip }: { trip: Trip }) {
             {checkIn ? `${day(checkIn)} to …` : range(stay)}
           </h1>
           <p className="mt-1 text-[15px] text-muted-foreground">
-            {checkIn ? 'Now tap your checkout day.' : `${nights} nights. Tap a new check-in day to change it.`}
+            {checkIn ? 'Now tap your checkout day, and you’ll see your full total.' : `${nights} nights. Tap a new check-in day to change it.`}
           </p>
         </div>
 
@@ -96,7 +96,7 @@ export function Calendar({ trip }: { trip: Trip }) {
 
         <p className="mt-5 text-[15px] leading-relaxed">
           {checkIn
-            ? 'You’ll see your full total once you pick a checkout day. Fees are charged once per stay, so the price depends on how long you stay.'
+            ? 'Why no price yet? Some fees are charged once per stay, so the total depends on how long you stay.'
             : `Crossed-out days aren’t open for check-in. Stays are ${MIN_NIGHTS} nights or more. Checked just now.`}
         </p>
         {checkIn && (

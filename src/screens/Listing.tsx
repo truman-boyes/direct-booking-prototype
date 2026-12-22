@@ -32,7 +32,7 @@ export function Listing({ trip }: { trip: Trip }) {
       <main className="min-h-0 flex-1 overflow-y-auto pb-8">
         <div className="relative">
           <div
-            className="no-scrollbar flex aspect-[4/3] snap-x snap-mandatory overflow-x-auto"
+            className="no-scrollbar flex aspect-[5/3] snap-x snap-mandatory overflow-x-auto"
             onScroll={(e) => setPhoto(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth) + 1)}
             tabIndex={0}
             role="group"
@@ -47,7 +47,7 @@ export function Listing({ trip }: { trip: Trip }) {
           </p>
         </div>
 
-        <div className="px-5 pt-5 pb-4">
+        <div className="px-5 pt-4 pb-3">
           <h1 className="font-heading text-[1.75rem] leading-tight font-semibold">A-frame in the pines</h1>
           <p className="mt-1 text-[15px] text-muted-foreground">Sleeps 4 · 2 bedrooms · 4.9 (87 reviews)</p>
         </div>
