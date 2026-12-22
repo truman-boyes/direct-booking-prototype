@@ -1,29 +1,59 @@
 import { expect, test } from 'vitest'
-import { addDays, isOpen, quote, SAMPLE_START } from './pricing'
+import { addDays, canCheckIn, isOpen, quote } from './pricing'
+import { cardStays, mostBooked, suggestedStays } from './stays'
 
-test('sample stay matches the plan', () => {
-  expect(quote(SAMPLE_START)).toMatchObject({
-    end: '2027-03-15', room: 540, taxes: 70, total: 850,
+const main = { start: '2027-03-12', end: '2027-03-15' }
+
+test('the main stay matches the plan', () => {
+  expect(quote(main)).toMatchObject({
+    nights: 3, nightlyRate: 180, room: 540, taxes: 70, total: 850,
     dueToday: 255, dueLater: 595, perPerson: 212.5, freeCancelUntil: '2027-02-26',
   })
 })
 
-test('the other two weekends match the plan', () => {
-  expect(quote('2027-03-05').total).toBe(801)
-  expect(quote('2027-03-19').total).toBe(899)
-})
-
-test('planned weekends are open, and close once taken', () => {
-  for (const start of ['2027-03-05', '2027-03-12', '2027-03-19']) expect(isOpen(start)).toBe(true)
-  expect(isOpen(SAMPLE_START, ['2027-03-13'])).toBe(false)
-})
-
-test('every open stay in March adds up', () => {
-  for (let day = 0; day < 31; day++) {
-    const start = addDays('2027-03-01', day)
-    if (!isOpen(start)) continue
-    const q = quote(start)
-    expect(q.room + q.cleaning + q.service + q.damageProtection + q.taxes).toBe(q.total)
-    expect(q.dueToday + q.dueLater).toBeCloseTo(q.total, 2)
+test('every open stay adds up, at any length', () => {
+  let checked = 0
+  for (let i = 0; i < 118; i++) {
+    const start = addDays('2027-01-01', i)
+    for (let nights = 2; nights <= 7; nights++) {
+      const stay = { start, end: addDays(start, nights) }
+      if (!isOpen(stay)) continue
+      const q = quote(stay)
+      expect(q.room + q.cleaning + q.service + q.damageProtection + q.taxes).toBe(q.total)
+      expect(q.dueToday + q.dueLater).toBeCloseTo(q.total, 2)
+      expect(q.freeCancelUntil > '2026-12-22').toBe(true)
+      checked++
+    }
   }
+  expect(checked).toBeGreaterThan(100)
+})
+
+test('stays need two open nights', () => {
+  expect(isOpen({ start: '2027-03-12', end: '2027-03-13' })).toBe(false)
+  expect(canCheckIn('2027-03-08')).toBe(false)
+  expect(isOpen({ start: '2027-03-05', end: '2027-03-09' })).toBe(true)
+  expect(isOpen({ start: '2027-03-05', end: '2027-03-10' })).toBe(false)
+})
+
+test('the full list runs from highest total to lowest', () => {
+  expect(suggestedStays().map((s) => s.total)).toEqual([899, 850, 834, 801, 785, 752])
+})
+
+test('the stated reasons are true', () => {
+  const all = suggestedStays()
+  expect(mostBooked(all)).toMatchObject(main)
+  expect(all.find((s) => s.start === '2027-03-05')?.reason).toBe('$49 less than a usual March weekend.')
+  expect(all.find((s) => s.start === '2027-02-26')?.reason).toBe('$65 less than a usual March weekend.')
+  for (let i = 0; i < 118; i++) {
+    const stay = { start: addDays('2027-01-01', i), end: addDays('2027-01-01', i + 3) }
+    if (isOpen(stay)) expect(quote(stay).total).toBeGreaterThanOrEqual(752)
+  }
+})
+
+test('cards start with the most booked stay, and move on when it is taken', () => {
+  expect(cardStays(suggestedStays(), []).map((s) => s.total)).toEqual([850, 899, 801, 752])
+  const left = suggestedStays(main)
+  expect(left).toHaveLength(5)
+  expect(mostBooked(left).start).toBe('2027-03-19')
+  expect(mostBooked(left).reason).toMatch(/^Most booked/)
 })
