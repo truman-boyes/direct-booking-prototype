@@ -4,9 +4,8 @@ import { Button } from '@/components/ui/button'
 import { day, guestCount, money, range } from '@/format'
 import { PriceBar } from '@/parts/PriceBar'
 import { DueDates } from '@/parts/Receipt'
-import { Sheet } from '@/parts/Sheet'
 import { Status } from '@/parts/Status'
-import { quote, type Stay } from '@/pricing'
+import { quote } from '@/pricing'
 import type { Trip } from '@/trip'
 
 const FIELDS = [
@@ -17,7 +16,6 @@ const FIELDS = [
 
 export function Checkout({ trip }: { trip: Trip }) {
   const { stay, guests, go } = trip
-  const [paying, setPaying] = useState(false)
   const [missing, setMissing] = useState<string[]>([])
   const q = quote(stay)
 
@@ -32,7 +30,7 @@ export function Checkout({ trip }: { trip: Trip }) {
     const empty = FIELDS.filter(({ name }) => !String(data.get(name)).trim()).map(({ name }) => name)
     setMissing(empty)
     if (empty.length) (e.currentTarget.elements.namedItem(empty[0]) as HTMLInputElement).focus()
-    else setPaying(true)
+    else pay()
   }
 
   return (
@@ -78,45 +76,9 @@ export function Checkout({ trip }: { trip: Trip }) {
         <p className="mt-4 text-[15px]">Free to cancel until {day(q.freeCancelUntil)}.</p>
 
         <Button type="submit" form="booking" className="mt-6 h-12 w-full text-base">Choose payment</Button>
-        <p className="mt-2 text-center text-sm text-muted-foreground">You won’t be charged yet.</p>
+        <p className="mt-2 text-center text-sm text-muted-foreground">This prototype skips the payment step and books the stay.</p>
       </main>
-      {paying && <PaymentSheet stay={stay} onClose={() => setPaying(false)} onPay={pay} />}
     </>
-  )
-}
-
-const METHODS = ['Credit or debit card', 'Apple Pay', 'Google Pay']
-
-function PaymentSheet({ stay, onClose, onPay }: { stay: Stay; onClose: () => void; onPay: () => void }) {
-  const [method, setMethod] = useState(METHODS[0])
-  const q = quote(stay)
-  return (
-    <Sheet
-      title="Choose payment"
-      onClose={onClose}
-      footer={
-        <>
-          <div className="grid grid-cols-2 gap-3">
-            <Button variant="outline" className="h-12 text-base" onClick={onClose}>Cancel</Button>
-            <Button className="h-12 text-base" onClick={onPay}>Pay {money(q.dueToday)}</Button>
-          </div>
-          <p className="mt-3 text-sm text-muted-foreground">
-            You’ll be charged {money(q.dueToday)} now and {money(q.dueLater)} on {day(q.freeCancelUntil)}.
-          </p>
-        </>
-      }
-    >
-      <fieldset>
-        <legend className="sr-only">Payment method</legend>
-        {METHODS.map((name) => (
-          <label key={name} className="flex min-h-13 cursor-pointer items-center gap-3 text-base">
-            <input type="radio" name="method" checked={method === name} onChange={() => setMethod(name)} className="size-5 accent-primary" />
-            {name}
-          </label>
-        ))}
-      </fieldset>
-      <p className="mt-2 text-sm text-muted-foreground">This is a prototype. Nothing is charged, saved or sent.</p>
-    </Sheet>
   )
 }
 

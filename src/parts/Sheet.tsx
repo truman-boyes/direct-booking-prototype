@@ -47,9 +47,7 @@ export function Sheet({ title, onClose, children, footer }: Props) {
           </button>
         </header>
         <div className="min-h-0 overflow-y-auto px-5 pb-5">{children}</div>
-        {footer && (
-          <footer className="shrink-0 border-t px-5 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))]">{footer}</footer>
-        )}
+        {footer}
       </div>
     </div>
   )

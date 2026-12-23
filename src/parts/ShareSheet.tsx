@@ -26,7 +26,7 @@ export function ShareSheet({ trip, onClose }: { trip: Trip; onClose: () => void 
       title="Send to your group"
       onClose={onClose}
       footer={
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid shrink-0 grid-cols-2 gap-3 border-t px-5 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
           <Button variant="outline" className="h-12 text-base" onClick={onClose}>{result === 'copied' ? 'Done' : 'Cancel'}</Button>
           <Button className="h-12 text-base" onClick={copy}>{result === 'copied' ? 'Link copied' : 'Copy link'}</Button>
         </div>

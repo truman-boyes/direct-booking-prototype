@@ -1,15 +1,17 @@
-import { BedDouble, Flame, Heart, Mountain, Share, Utensils } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { BedDouble, Flame, Heart, Mountain, Share, ShieldCheck, Utensils } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { day, guestCount, money, range } from '@/format'
 import { AreaMap } from '@/parts/AreaMap'
+import { GuestCounter } from '@/parts/GuestCounter'
 import { NOT_CHARGED, PriceBar } from '@/parts/PriceBar'
+import { ReserveFooter } from '@/parts/ReserveFooter'
 import { ShareSheet } from '@/parts/ShareSheet'
 import { Sheet } from '@/parts/Sheet'
 import { StayCards } from '@/parts/StayCards'
 import { StayRow } from '@/parts/StayRow'
 import { MAX_GUESTS, quote, sameStay } from '@/pricing'
-import { ALL_REVIEWS, cardStays, type Suggestion } from '@/stays'
+import { ALL_REVIEWS, cardStays, type Review, type Suggestion } from '@/stays'
 import type { Trip } from '@/trip'
 
 const PHOTOS = [
@@ -22,10 +24,12 @@ const PHOTOS = [
 ]
 
 export function Listing({ trip }: { trip: Trip }) {
-  const { stay, guests, suggested, saved, setSaved, go } = trip
+  const { stay, guests, suggested, saved, setSaved, setGuests, go } = trip
   const [photo, setPhoto] = useState(1)
   const [showAll, setShowAll] = useState(false)
-  const [reviews, setReviews] = useState<Suggestion | 'all' | null>(null)
+  const [reviews, setReviews] = useState<Suggestion | null>(null)
+  const [allReviews, setAllReviews] = useState(false)
+  const reviewSection = useRef<HTMLElement>(null)
   const [sharing, setSharing] = useState(false)
   const [savedNote, setSavedNote] = useState('')
   const { total, nights, dueToday, dueLater, freeCancelUntil } = quote(stay)
@@ -35,6 +39,12 @@ export function Listing({ trip }: { trip: Trip }) {
     const timer = setTimeout(() => setSavedNote(''), 6000)
     return () => clearTimeout(timer)
   }, [savedNote])
+
+  const showReviews = () => {
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+    reviewSection.current?.scrollIntoView({ behavior: calm ? 'instant' : 'smooth' })
+    reviewSection.current?.focus({ preventScroll: true })
+  }
 
   const toggleSaved = () => {
     setSaved(!saved)
@@ -77,7 +87,7 @@ export function Listing({ trip }: { trip: Trip }) {
             Juniper Creek, Colorado
             <br />
             Sleeps {MAX_GUESTS} · 2 bedrooms ·{' '}
-            <button type="button" onClick={() => setReviews('all')} className="-m-2 cursor-pointer p-2 font-medium text-foreground underline underline-offset-4">
+            <button type="button" onClick={showReviews} className="-m-2 cursor-pointer p-2 font-medium text-foreground underline underline-offset-4">
               4.9 (87 reviews)
             </button>
           </p>
@@ -99,13 +109,16 @@ export function Listing({ trip }: { trip: Trip }) {
           </Button>
         </div>
 
-        <div className="px-5 pt-9">
-          <h2 className="font-heading text-xl font-semibold">Free to cancel until {day(freeCancelUntil)}</h2>
-          <p className="mt-2 text-[15px] leading-relaxed">
-            Cancel by then and you get everything back. You pay {money(dueToday)} when you book {range(stay)}, and the
-            other {money(dueLater)} on {day(freeCancelUntil)}.
-          </p>
-        </div>
+        <section className="mx-5 mt-9 flex gap-4 rounded-2xl bg-primary/8 p-4">
+          <ShieldCheck className="size-8 shrink-0 text-primary" strokeWidth={1.5} aria-hidden />
+          <div>
+            <h2 className="font-heading text-lg leading-snug font-semibold">Free to cancel until {day(freeCancelUntil)}</h2>
+            <p className="mt-1 text-[15px] leading-relaxed">
+              Cancel by then and you get everything back. You pay {money(dueToday)} when you book, and the
+              other {money(dueLater)} on {day(freeCancelUntil)}.
+            </p>
+          </div>
+        </section>
 
         <div className="grid gap-5 px-5 pt-9">
           <h2 className="font-heading text-xl font-semibold">About this home</h2>
@@ -136,6 +149,16 @@ export function Listing({ trip }: { trip: Trip }) {
           <AreaMap />
           <p className="mt-2 text-sm text-muted-foreground">You get the exact address after you book.</p>
         </div>
+
+        <section ref={reviewSection} tabIndex={-1} className="px-5 pt-9 outline-none">
+          <h2 className="font-heading mb-4 text-xl font-semibold">4.9 from 87 reviews</h2>
+          <ReviewList reviews={allReviews ? ALL_REVIEWS : ALL_REVIEWS.slice(0, 4)} />
+          {!allReviews && (
+            <Button variant="outline" className="mt-5 h-12 w-full text-base" onClick={() => setAllReviews(true)}>
+              Show more reviews
+            </Button>
+          )}
+        </section>
       </main>
 
       <div role="status" className="relative z-10">
@@ -160,45 +183,41 @@ export function Listing({ trip }: { trip: Trip }) {
         <Sheet
           title="Suggested stays"
           onClose={() => setShowAll(false)}
-          footer={
-            <Button variant="outline" className="h-12 w-full text-base" onClick={() => go('dates')}>
-              Choose your own dates
-            </Button>
-          }
+          footer={<ReserveFooter onReserve={() => go('quote')} />}
         >
-          <p className="mb-2 text-sm text-muted-foreground">3 nights, {guestCount(guests)}. All fees included.</p>
+          <GuestCounter guests={guests} onChange={setGuests} className="mt-2 mb-3" />
           {suggested.map((s) => (
-            <StayRow
-              key={s.start}
-              stay={s}
-              picked={sameStay(s, stay)}
-              onPick={() => {
-                go('home', s, { replace: true })
-                setShowAll(false)
-              }}
-            />
+            <StayRow key={s.start} stay={s} picked={sameStay(s, stay)} onPick={() => go('home', s, { replace: true })} />
           ))}
+          <p className="mt-2 mb-4 text-sm text-muted-foreground">Every stay is 3 nights, with all fees included.</p>
+          <Button variant="outline" className="h-12 w-full text-base" onClick={() => go('dates')}>
+            Choose your own dates
+          </Button>
         </Sheet>
       )}
 
       {sharing && <ShareSheet trip={trip} onClose={() => setSharing(false)} />}
 
       {reviews && (
-        <Sheet title={reviews === 'all' ? '4.9 from 87 reviews' : 'What guests said'} onClose={() => setReviews(null)}>
-          <p className="mb-4 text-sm text-muted-foreground">
-            {reviews === 'all' ? `Here are ${ALL_REVIEWS.length} of them.` : 'The summary on the card comes from reviews like these.'}
-          </p>
-          <ul className="grid gap-5">
-            {(reviews === 'all' ? ALL_REVIEWS : reviews.reviews).map((r) => (
-              <li key={r.who}>
-                <p className="font-medium">{r.who}</p>
-                <p className="mt-1 text-[15px] leading-relaxed">{r.text}</p>
-              </li>
-            ))}
-          </ul>
+        <Sheet title="What guests said" onClose={() => setReviews(null)}>
+          <p className="mb-4 text-sm text-muted-foreground">The summary on the card comes from reviews like these.</p>
+          <ReviewList reviews={reviews.reviews} />
         </Sheet>
       )}
     </>
+  )
+}
+
+function ReviewList({ reviews }: { reviews: Review[] }) {
+  return (
+    <ul className="grid gap-5">
+      {reviews.map((r) => (
+        <li key={r.who}>
+          <p className="font-medium">{r.who}</p>
+          <p className="mt-1 text-[15px] leading-relaxed">{r.text}</p>
+        </li>
+      ))}
+    </ul>
   )
 }
 

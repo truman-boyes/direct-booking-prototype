@@ -2,6 +2,7 @@ import { ArrowLeft, Share } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { day, guestCount, money, range } from '@/format'
+import { BestPriceInfo } from '@/parts/BestPriceInfo'
 import { DueDates, Receipt } from '@/parts/Receipt'
 import { ShareSheet } from '@/parts/ShareSheet'
 import { quote } from '@/pricing'
@@ -31,7 +32,10 @@ export function Quote({ trip }: { trip: Trip }) {
           </button>
         </div>
         <p className="font-heading mt-1 text-7xl font-semibold tracking-tight tabular-nums">{money(q.total)}</p>
-        <p className="mt-2 text-[15px] text-muted-foreground">Everything included. Best price when you book direct.</p>
+        <p className="mt-2 text-[15px] text-muted-foreground">
+          Every fee is included. You always get the best price when you book direct.
+          <BestPriceInfo />
+        </p>
 
         <h2 className="font-heading mt-8 mb-3 text-lg font-medium">What’s in the price</h2>
         <Receipt stay={stay} />

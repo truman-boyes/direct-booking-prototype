@@ -1,6 +1,6 @@
 import { isOpen, quote, type Stay } from './pricing'
 
-interface Review {
+export interface Review {
   who: string
   text: string
 }
