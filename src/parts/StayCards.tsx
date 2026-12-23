@@ -1,6 +1,6 @@
-import { Check } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { money, range } from '@/format'
+import { PICKED, PickedMark } from '@/parts/PickedMark'
 import { quote, sameStay, type Stay } from '@/pricing'
 import type { Suggestion } from '@/stays'
 
@@ -14,36 +14,35 @@ interface Props {
 
 const EDGE = 20 // matches the page's side padding
 
+/** Scrolling only looks. A tap picks. The picked stay may not have a card at all. */
 export function StayCards({ own, suggestions, picked, onPick, onReviews }: Props) {
   const track = useRef<HTMLDivElement>(null)
-  const settle = useRef<number>(undefined)
   const started = useRef(false)
+  const [inView, setInView] = useState(0)
   const cards: (Stay | Suggestion)[] = own ? [own, ...suggestions] : suggestions
-  const at = Math.max(0, cards.findIndex((card) => sameStay(card, picked)))
+  const pickedAt = cards.findIndex((card) => sameStay(card, picked))
 
   const offsetOf = (index: number) => {
     const card = track.current?.children[index] as HTMLElement | undefined
     return card ? card.offsetLeft - EDGE : 0
   }
 
+  const scrollTo = (index: number, behavior: ScrollBehavior = 'smooth') => {
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+    track.current?.scrollTo({ left: offsetOf(index), behavior: calm ? 'instant' : behavior })
+  }
+
+  // Bring a newly picked card into view.
   useEffect(() => {
-    const calm = !started.current || matchMedia('(prefers-reduced-motion: reduce)').matches
-    track.current?.scrollTo({ left: offsetOf(at), behavior: calm ? 'instant' : 'smooth' })
+    if (pickedAt >= 0) scrollTo(pickedAt, started.current ? 'smooth' : 'instant')
     started.current = true
-  }, [at, cards.length])
+  }, [pickedAt, cards.length])
 
-  useEffect(() => () => clearTimeout(settle.current), [])
-
-  // Wait for the swipe to stop, then pick whichever card it landed on.
   const onScroll = () => {
-    clearTimeout(settle.current)
-    settle.current = window.setTimeout(() => {
-      const left = track.current?.scrollLeft ?? 0
-      const nearest = cards
-        .map((_, i) => Math.abs(offsetOf(i) - left))
-        .reduce((best, gap, i, gaps) => (gap < gaps[best] ? i : best), 0)
-      if (nearest !== at) onPick(cards[nearest])
-    }, 140)
+    const { scrollLeft, scrollWidth, clientWidth } = track.current!
+    const atEnd = scrollLeft + clientWidth >= scrollWidth - 2
+    const gaps = cards.map((_, i) => Math.abs(offsetOf(i) - scrollLeft))
+    setInView(atEnd ? cards.length - 1 : gaps.indexOf(Math.min(...gaps)))
   }
 
   return (
@@ -55,25 +54,29 @@ export function StayCards({ own, suggestions, picked, onPick, onReviews }: Props
       >
         {cards.map((card, i) => {
           const suggestion = 'reason' in card ? card : null
+          const isPicked = i === pickedAt
           const { total, nights } = quote(card)
           return (
             <article
               key={`${card.start}${card.end}${suggestion ? '' : 'own'}`}
-              onClick={() => i !== at && onPick(card)}
-              className={`relative flex w-[78%] shrink-0 snap-start flex-col rounded-2xl p-4 ring-inset transition-shadow ${i === at ? 'bg-primary/6 ring-2 ring-primary' : 'cursor-pointer ring-1 ring-border'}`}
+              className={`relative flex w-[78%] shrink-0 snap-start flex-col rounded-2xl p-4 ${isPicked ? PICKED : 'ring-1 ring-border ring-inset'}`}
             >
-              <div className="flex items-start justify-between">
-                <h3 className="font-heading text-lg font-medium">{range(card)}</h3>
-                {i === at && (
-                  <span className="grid size-6 place-items-center rounded-full bg-primary text-primary-foreground">
-                    <Check className="size-4" aria-label="Picked" />
-                  </span>
-                )}
-              </div>
-              <p className="mt-0.5">
-                <span className="font-heading text-3xl font-semibold tabular-nums">{money(total)}</span>
-                <span className="text-sm"> for {nights} nights</span>
-              </p>
+              {/* The button's hit area covers the whole card. */}
+              <button
+                type="button"
+                aria-pressed={isPicked}
+                onClick={() => (isPicked ? scrollTo(i) : onPick(card))}
+                className="cursor-pointer text-left outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-3 focus-visible:after:ring-primary/40"
+              >
+                <span className="flex min-h-7 items-center justify-between">
+                  <span className="font-heading text-lg font-medium">{range(card)}</span>
+                  {isPicked && <PickedMark />}
+                </span>
+                <span className="mt-0.5 block">
+                  <span className="font-heading text-3xl font-semibold tabular-nums">{money(total)}</span>
+                  <span className="text-sm"> for {nights} nights</span>
+                </span>
+              </button>
               {suggestion ? (
                 <>
                   <p className="mt-2 text-[15px] leading-snug">{suggestion.reason}</p>
@@ -81,12 +84,8 @@ export function StayCards({ own, suggestions, picked, onPick, onReviews }: Props
                     {suggestion.summary}{' '}
                     <button
                       type="button"
-                      tabIndex={i === at ? 0 : -1}
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        onReviews(suggestion)
-                      }}
-                      className="cursor-pointer whitespace-nowrap text-foreground underline underline-offset-4"
+                      onClick={() => onReviews(suggestion)}
+                      className="relative z-10 cursor-pointer whitespace-nowrap text-foreground underline underline-offset-4"
                     >
                       See reviews
                     </button>
@@ -109,12 +108,12 @@ export function StayCards({ own, suggestions, picked, onPick, onReviews }: Props
           <button
             key={`${card.start}${card.end}${i}`}
             type="button"
-            onClick={() => onPick(card)}
-            aria-label={`${range(card)}, ${money(quote(card).total)}`}
-            aria-current={i === at || undefined}
+            onClick={() => scrollTo(i)}
+            aria-label={`Show ${range(card)}`}
+            aria-current={i === inView || undefined}
             className="grid h-8 w-5 cursor-pointer place-items-center"
           >
-            <span className={`h-2 rounded-full transition-all ${i === at ? 'w-4 bg-primary' : 'w-2 bg-foreground/20'}`} />
+            <span className={`h-2 rounded-full transition-all ${i === inView ? 'w-4 bg-foreground' : 'w-2 bg-foreground/20'}`} />
           </button>
         ))}
       </div>

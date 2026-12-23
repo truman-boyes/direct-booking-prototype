@@ -27,7 +27,7 @@ export function Calendar({ trip }: { trip: Trip }) {
       return
     }
     setCheckIn(null)
-    go('dates', { start: checkIn, end: d }, { replace: true })
+    trip.chooseOwn({ start: checkIn, end: d })
   }
 
   return (

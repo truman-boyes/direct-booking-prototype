@@ -54,7 +54,7 @@ export function Listing({ trip }: { trip: Trip }) {
 
         <StayCards
           own={own}
-          suggestions={cardStays(suggested, trip.extras)}
+          suggestions={cardStays(suggested)}
           picked={stay}
           onPick={(next) => go('home', next, { replace: true })}
           onReviews={setReviews}
@@ -124,7 +124,6 @@ export function Listing({ trip }: { trip: Trip }) {
               stay={s}
               picked={sameStay(s, stay)}
               onPick={() => {
-                trip.addCard({ start: s.start, end: s.end })
                 go('home', s, { replace: true })
                 setShowAll(false)
               }}

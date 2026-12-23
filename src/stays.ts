@@ -1,4 +1,4 @@
-import { isOpen, quote, sameStay, type Stay } from './pricing'
+import { isOpen, quote, type Stay } from './pricing'
 
 interface Review {
   who: string
@@ -98,13 +98,13 @@ export const mostBooked = (stays: Suggestion[]) =>
   stays.reduce((best, stay) => (stay.popularity < best.popularity ? stay : best))
 
 /** The cards on the listing: most booked first, then highest total to lowest. */
-export function cardStays(all: Suggestion[], extras: Stay[]): Suggestion[] {
+export function cardStays(all: Suggestion[]): Suggestion[] {
   const byPopularity = [...all].sort((a, b) => a.popularity - b.popularity)
   const [first, second] = byPopularity
   const cheaper = all.filter((stay) => stay !== first && stay !== second && stay.start.startsWith('2027-03'))
   const lowest = all[all.length - 1]
   const shown = all.filter(
-    (stay) => stay === second || stay === lowest || cheaper.includes(stay) || extras.some((e) => sameStay(e, stay)),
+    (stay) => stay === second || stay === lowest || cheaper.includes(stay),
   )
   return [first, ...shown.filter((stay) => stay !== first)]
 }

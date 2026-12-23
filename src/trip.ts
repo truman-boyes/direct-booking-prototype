@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { isOpen, sameStay, type Stay } from './pricing'
-import { mostBooked, suggestedStays } from './stays'
+import { cardStays, mostBooked, suggestedStays } from './stays'
 
 export type Screen = 'home' | 'dates' | 'quote' | 'friend' | 'back' | 'checkout' | 'booked'
 const SCREENS: Screen[] = ['home', 'dates', 'quote', 'friend', 'back', 'checkout', 'booked']
@@ -15,11 +15,9 @@ interface Memory {
   own: Stay | null
   /** Dates someone else booked in the meantime. */
   taken: Stay | null
-  /** Suggested stays picked from the full list, which then get a card too. */
-  extras: Stay[]
 }
 
-const EMPTY: Memory = { own: null, taken: null, extras: [] }
+const EMPTY: Memory = { own: null, taken: null }
 const KEY = 'trip'
 
 function loadMemory(): Memory {
@@ -70,7 +68,7 @@ export function useTrip() {
     }
   }, [memory.taken])
 
-  // Dates that aren't one of ours must be the guest's own, wherever they came from.
+  // Dates that aren't a suggested stay must be the guest's own, even if they came from a link.
   const suggested = suggestedStays(memory.taken)
   const isSuggested = suggested.some((s) => sameStay(s, place.stay))
   const own = !isSuggested && isOpen(place.stay, memory.taken) ? place.stay : memory.own
@@ -88,10 +86,13 @@ export function useTrip() {
     ...place,
     own: own && isOpen(own, memory.taken) ? own : null,
     taken: memory.taken,
-    extras: memory.extras,
     suggested,
     go,
-    addCard: (stay: Stay) => setMemory((m) => ({ ...m, extras: [...m.extras, stay] })),
+    /** Dates picked in the calendar get their own card, unless one of the cards already has them. */
+    chooseOwn(stay: Stay) {
+      if (!cardStays(suggested).some((s) => sameStay(s, stay))) setMemory((m) => ({ ...m, own: stay }))
+      go('dates', stay, { replace: true })
+    },
     startOver() {
       setMemory(EMPTY)
       history.pushState(null, '', '#/home')

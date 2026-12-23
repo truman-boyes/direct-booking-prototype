@@ -51,7 +51,7 @@ test('the stated reasons are true', () => {
 })
 
 test('cards start with the most booked stay, and move on when it is taken', () => {
-  expect(cardStays(suggestedStays(), []).map((s) => s.total)).toEqual([850, 899, 801, 752])
+  expect(cardStays(suggestedStays()).map((s) => s.total)).toEqual([850, 899, 801, 752])
   const left = suggestedStays(main)
   expect(left).toHaveLength(5)
   expect(mostBooked(left).start).toBe('2027-03-19')
