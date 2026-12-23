@@ -45,7 +45,7 @@ export function App() {
           Prototype menu <ChevronDown className={`size-4 transition-transform ${menuOpen ? 'rotate-180' : ''}`} />
         </button>
         <div className={`${menuOpen ? 'absolute' : 'hidden'} inset-x-0 top-full bg-foreground px-5 pb-5 lg:static lg:block lg:bg-transparent lg:p-0`}>
-          <p className="hidden font-heading text-2xl font-semibold lg:block">Direct booking prototype</p>
+          <p className="hidden font-heading text-2xl lg:block">Direct booking prototype</p>
           <p className="py-2 text-sm leading-relaxed opacity-80 lg:py-4">
             Dana is planning a cabin trip for four. The home, town, prices, reviews and booking history are made up. Use these
             to jump around.

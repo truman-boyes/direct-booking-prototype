@@ -11,13 +11,13 @@ export function StayRow({ stay, picked, onPick }: { stay: Suggestion; picked?: b
       className={`-mx-3 flex w-[calc(100%+1.5rem)] cursor-pointer items-start justify-between gap-4 rounded-2xl px-3 py-3 text-left ${picked ? PICKED : 'hover:bg-muted'}`}
     >
       <span>
-        <span className="font-heading flex items-center gap-2 text-lg font-medium">
+        <span className="font-heading flex items-center gap-2 text-xl">
           {range(stay)}
           {picked && <PickedMark />}
         </span>
         <span className="block text-sm text-muted-foreground">{stay.reason}</span>
       </span>
-      <span className="font-heading text-lg font-medium tabular-nums">{money(stay.total)}</span>
+      <span className="font-heading text-xl tabular-nums">{money(stay.total)}</span>
     </button>
   )
 }

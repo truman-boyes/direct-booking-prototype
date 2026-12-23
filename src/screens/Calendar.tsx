@@ -34,18 +34,18 @@ export function Calendar({ trip }: { trip: Trip }) {
 
   return (
     <>
-      <main className="min-h-0 flex-1 overflow-y-auto px-5 pt-3 pb-6">
+      <main className="min-h-0 flex-1 overflow-y-auto px-5 pt-3 pb-28">
         <button type="button" onClick={() => go('home')} className="-ml-2 flex h-11 cursor-pointer items-center gap-1.5 px-2 text-[15px]">
           <ArrowLeft className="size-4" /> Back to the home
         </button>
 
         <div aria-live="polite" className="mt-2">
-          <h1 className="font-heading text-[1.75rem] leading-tight font-semibold">
+          <h1 className="font-heading text-[2.15rem] leading-tight">
             {checkIn ? `${day(checkIn)} to …` : range(stay)}
           </h1>
           {!checkIn && (
             <p className="mt-1 text-[15px]">
-              <strong className="font-heading text-xl font-semibold tabular-nums">{money(total)}</strong> for {nights} nights, every fee included
+              <strong className="font-heading text-2xl font-normal tabular-nums">{money(total)}</strong> for {nights} nights, every fee included
             </p>
           )}
           <p className="mt-1 text-[15px] text-muted-foreground">
@@ -59,7 +59,7 @@ export function Calendar({ trip }: { trip: Trip }) {
           <RoundButton label="Earlier month" disabled={month === 0} onClick={() => setMonth(month - 1)}>
             <ChevronLeft className="size-5" />
           </RoundButton>
-          <h2 className="font-heading text-lg font-medium" aria-live="polite">{monthName(MONTHS[month])}</h2>
+          <h2 className="font-heading text-xl" aria-live="polite">{monthName(MONTHS[month])}</h2>
           <RoundButton label="Later month" disabled={month === MONTHS.length - 1} onClick={() => setMonth(month + 1)}>
             <ChevronRight className="size-5" />
           </RoundButton>
@@ -81,7 +81,7 @@ export function Calendar({ trip }: { trip: Trip }) {
             return (
               <span
                 key={d}
-                className={`${inside ? 'bg-primary/12' : ''} ${isStart && !checkIn ? 'rounded-l-full bg-primary/12' : ''} ${isEnd ? 'rounded-r-full bg-primary/12' : ''}`}
+                className={`${inside ? 'bg-stay' : ''} ${isStart && !checkIn ? 'rounded-l-full bg-stay' : ''} ${isEnd ? 'rounded-r-full bg-stay' : ''}`}
               >
                 <button
                   type="button"

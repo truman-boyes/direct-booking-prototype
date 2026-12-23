@@ -55,8 +55,8 @@ export function Listing({ trip }: { trip: Trip }) {
 
   return (
     <>
-      <main className="min-h-0 flex-1 overflow-y-auto pb-8">
-        <div className="relative">
+      <main className="min-h-0 flex-1 overflow-y-auto pb-36">
+        <div className="relative m-2 mb-0 overflow-hidden rounded-2xl">
           <div
             className="no-scrollbar flex aspect-[16/9] snap-x snap-mandatory overflow-x-auto"
             onScroll={(e) => setPhoto(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth) + 1)}
@@ -68,7 +68,7 @@ export function Listing({ trip }: { trip: Trip }) {
               <img key={name} src={`/photos/${name}.jpg`} alt={alt} className="size-full shrink-0 snap-start object-cover" />
             ))}
           </div>
-          <p className="absolute right-3 bottom-3 rounded-full bg-black/65 px-2.5 py-1 text-xs text-white tabular-nums">
+          <p className="absolute right-3 bottom-3 rounded-full bg-foreground/50 px-2.5 py-1 text-xs text-white backdrop-blur-md tabular-nums">
             {photo} of {PHOTOS.length}
           </p>
           <div className="absolute top-3 right-3 flex gap-2">
@@ -82,7 +82,7 @@ export function Listing({ trip }: { trip: Trip }) {
         </div>
 
         <div className="px-5 pt-4 pb-3">
-          <h1 className="font-heading text-[1.75rem] leading-tight font-semibold">A-frame in the pines</h1>
+          <h1 className="font-heading text-[2.15rem] leading-tight">A-frame in the pines</h1>
           <p className="mt-1 text-[15px] text-muted-foreground">
             Juniper Creek, Colorado
             <br />
@@ -109,10 +109,10 @@ export function Listing({ trip }: { trip: Trip }) {
           </Button>
         </div>
 
-        <section className="mx-5 mt-9 flex gap-4 rounded-2xl bg-primary/8 p-4">
+        <section className="mx-5 mt-9 flex gap-4 rounded-2xl bg-accent p-4">
           <ShieldCheck className="size-8 shrink-0 text-primary" strokeWidth={1.5} aria-hidden />
           <div>
-            <h2 className="font-heading text-lg leading-snug font-semibold">Free to cancel until {day(freeCancelUntil)}</h2>
+            <h2 className="font-heading text-xl leading-snug">Free to cancel until {day(freeCancelUntil)}</h2>
             <p className="mt-1 text-[15px] leading-relaxed">
               Cancel by then and you get everything back. You pay {money(dueToday)} when you book, and the
               other {money(dueLater)} on {day(freeCancelUntil)}.
@@ -121,7 +121,7 @@ export function Listing({ trip }: { trip: Trip }) {
         </section>
 
         <div className="grid gap-5 px-5 pt-9">
-          <h2 className="font-heading text-xl font-semibold">About this home</h2>
+          <h2 className="font-heading text-2xl">About this home</h2>
           <p className="text-[15px] leading-relaxed">
             Tall windows, tall trees and a wood stove that heats the whole place. It fits four people who like each
             other. The trail starts past the fire pit.
@@ -142,7 +142,7 @@ export function Listing({ trip }: { trip: Trip }) {
         </div>
 
         <div className="px-5 pt-9">
-          <h2 className="font-heading text-xl font-semibold">Where it is</h2>
+          <h2 className="font-heading text-2xl">Where it is</h2>
           <p className="mt-2 mb-4 text-[15px] leading-relaxed">
             In the trees west of Juniper Creek, Colorado. It’s 10 minutes to groceries in town and 15 to Bell Lake.
           </p>
@@ -151,7 +151,7 @@ export function Listing({ trip }: { trip: Trip }) {
         </div>
 
         <section ref={reviewSection} tabIndex={-1} className="px-5 pt-9 outline-none">
-          <h2 className="font-heading mb-4 text-xl font-semibold">4.9 from 87 reviews</h2>
+          <h2 className="font-heading mb-4 text-2xl">4.9 from 87 reviews</h2>
           <ReviewList reviews={allReviews ? ALL_REVIEWS : ALL_REVIEWS.slice(0, 4)} />
           {!allReviews && (
             <Button variant="outline" className="mt-5 h-12 w-full text-base" onClick={() => setAllReviews(true)}>
@@ -163,7 +163,7 @@ export function Listing({ trip }: { trip: Trip }) {
 
       <div role="status" className="relative z-10">
         {savedNote && (
-          <p className="absolute inset-x-3 bottom-3 rounded-2xl bg-foreground px-4 py-3 text-[15px] text-background motion-safe:animate-in motion-safe:fade-in">
+          <p className="absolute inset-x-3 bottom-32 rounded-2xl bg-foreground px-4 py-3 text-[15px] text-background motion-safe:animate-in motion-safe:fade-in">
             {savedNote}
           </p>
         )}
@@ -190,7 +190,7 @@ export function Listing({ trip }: { trip: Trip }) {
             <StayRow key={s.start} stay={s} picked={sameStay(s, stay)} onPick={() => go('home', s, { replace: true })} />
           ))}
           <p className="mt-2 mb-4 text-sm text-muted-foreground">Every stay is 3 nights, with all fees included.</p>
-          <Button variant="outline" className="h-12 w-full text-base" onClick={() => go('dates')}>
+          <Button variant="outline" className="mb-20 h-12 w-full text-base" onClick={() => go('dates')}>
             Choose your own dates
           </Button>
         </Sheet>
@@ -226,7 +226,7 @@ function PhotoButton({ label, ...props }: { label: string } & React.ComponentPro
     <button
       type="button"
       aria-label={label}
-      className="grid size-11 cursor-pointer place-items-center rounded-full bg-background shadow-md outline-none focus-visible:ring-3 focus-visible:ring-primary"
+      className="grid size-11 cursor-pointer place-items-center glass rounded-full outline-none focus-visible:ring-3 focus-visible:ring-primary"
       {...props}
     />
   )

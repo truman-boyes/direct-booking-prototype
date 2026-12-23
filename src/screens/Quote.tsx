@@ -26,21 +26,21 @@ export function Quote({ trip }: { trip: Trip }) {
         </div>
 
         <div className="mt-3 flex items-baseline justify-between gap-3">
-          <h1 className="font-heading text-xl font-medium">{range(stay)}, {guestCount(guests)}</h1>
+          <h1 className="font-heading text-2xl">{range(stay)}, {guestCount(guests)}</h1>
           <button type="button" onClick={() => go('dates')} className="-m-2 cursor-pointer p-2 text-[15px] font-medium underline underline-offset-4">
             Edit<span className="sr-only"> dates and guests</span>
           </button>
         </div>
-        <p className="font-heading mt-1 text-7xl font-semibold tracking-tight tabular-nums">{money(q.total)}</p>
+        <p className="font-heading mt-2 text-7xl tabular-nums">{money(q.total)}</p>
         <p className="mt-2 text-[15px] text-muted-foreground">
           Every fee is included. You always get the best price when you book direct.
           <BestPriceInfo />
         </p>
 
-        <h2 className="font-heading mt-8 mb-3 text-lg font-medium">What’s in the price</h2>
+        <h2 className="font-heading mt-8 mb-3 text-xl">What’s in the price</h2>
         <Receipt stay={stay} />
 
-        <h2 className="font-heading mt-8 mb-3 text-lg font-medium">When you pay</h2>
+        <h2 className="font-heading mt-8 mb-3 text-xl">When you pay</h2>
         <DueDates stay={stay} />
         <p className="mt-4 text-[15px]">
           <strong className="font-semibold">Free to cancel until {day(q.freeCancelUntil)}.</strong> You get everything back.

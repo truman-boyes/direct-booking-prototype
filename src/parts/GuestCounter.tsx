@@ -11,7 +11,7 @@ interface Props {
 
 export function GuestCounter({ guests, onChange, className = '' }: Props) {
   return (
-    <div className={`flex items-center justify-between rounded-2xl bg-muted py-2 pr-2 pl-4 ${className}`}>
+    <div className={`flex items-center justify-between rounded-2xl bg-accent py-2 pr-2 pl-4 ${className}`}>
       <div>
         <p className="font-medium" aria-live="polite">{guestCount(guests)}</p>
         <p className="text-sm text-muted-foreground">Same total for 1 to {MAX_GUESTS} guests</p>

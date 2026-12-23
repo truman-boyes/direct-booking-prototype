@@ -38,10 +38,10 @@ export function Sheet({ title, onClose, children, footer }: Props) {
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className="flex max-h-[92%] flex-col rounded-t-3xl bg-background outline-none motion-safe:animate-in motion-safe:slide-in-from-bottom-8"
+        className="relative flex max-h-[92%] flex-col rounded-t-3xl bg-background outline-none motion-safe:animate-in motion-safe:slide-in-from-bottom-8"
       >
         <header className="flex shrink-0 items-center justify-between px-5 pt-4 pb-1">
-          <h2 className="font-heading text-xl font-semibold">{title}</h2>
+          <h2 className="font-heading text-2xl">{title}</h2>
           <button type="button" onClick={onClose} aria-label="Close" className="-mr-2.5 grid size-11 cursor-pointer place-items-center rounded-full hover:bg-muted">
             <X className="size-5" />
           </button>

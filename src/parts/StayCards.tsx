@@ -66,11 +66,11 @@ export function StayCards({ suggestions, picked, onPick, onReviews }: Props) {
                 className="cursor-pointer text-left outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-3 focus-visible:after:ring-primary/40"
               >
                 <span className="flex min-h-7 items-center justify-between">
-                  <span className="font-heading text-lg font-medium">{range(card)}</span>
+                  <span className="font-heading text-xl">{range(card)}</span>
                   {isPicked && <PickedMark />}
                 </span>
                 <span className="mt-0.5 block">
-                  <span className="font-heading text-3xl font-semibold tabular-nums">{money(total)}</span>
+                  <span className="font-heading text-[2.5rem] leading-none tabular-nums">{money(total)}</span>
                   <span className="text-sm"> for {nights} nights</span>
                 </span>
               </button>

@@ -14,14 +14,14 @@ interface Props {
 /** The bar for screens where the total could scroll out of sight. The quote and checkout don’t use it. */
 export function PriceBar({ title, unit, detail, onEdit, action, onAction, disabled, note }: Props) {
   return (
-    <footer className="shrink-0 border-t bg-background px-5 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
+    <footer className="glass-bar absolute inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-10 rounded-3xl p-3.5">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0" aria-live="polite">
           <p className="truncate">
-            <span className="font-heading text-xl font-semibold tabular-nums">{title}</span>
+            <span className="font-heading text-2xl tabular-nums">{title}</span>
             {unit && <span className="text-sm"> {unit}</span>}
           </p>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm">
             {detail}
             {onEdit && (
               <>
@@ -42,7 +42,7 @@ export function PriceBar({ title, unit, detail, onEdit, action, onAction, disabl
           {action}
         </Button>
       </div>
-      <p className="mt-2 text-[13px] text-muted-foreground">{note}</p>
+      <p className="mt-2 text-[13px]">{note}</p>
     </footer>
   )
 }

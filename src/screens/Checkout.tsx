@@ -39,12 +39,12 @@ export function Checkout({ trip }: { trip: Trip }) {
         <button type="button" onClick={() => go('quote')} className="-ml-2 flex h-11 cursor-pointer items-center gap-1.5 px-2 text-[15px]">
           <ArrowLeft className="size-4" /> Back to your quote
         </button>
-        <h1 className="font-heading mt-2 text-[1.75rem] leading-tight font-semibold">Who’s booking?</h1>
+        <h1 className="font-heading mt-2 text-[2.15rem] leading-tight">Who’s booking?</h1>
 
         <div className="mt-4 flex gap-4">
           <img src="/photos/living.jpg" alt="" className="size-20 rounded-xl object-cover" />
           <div className="self-center text-[15px]">
-            <p className="font-heading text-lg font-medium">A-frame in the pines</p>
+            <p className="font-heading text-xl">A-frame in the pines</p>
             <p>{range(stay)}, {guestCount(guests)}</p>
             <p>{money(q.total)}, the same total as your quote</p>
           </div>
@@ -71,7 +71,7 @@ export function Checkout({ trip }: { trip: Trip }) {
           ))}
         </form>
 
-        <h2 className="font-heading mt-8 mb-3 text-lg font-medium">When you pay</h2>
+        <h2 className="font-heading mt-8 mb-3 text-xl">When you pay</h2>
         <DueDates stay={stay} />
         <p className="mt-4 text-[15px]">Free to cancel until {day(q.freeCancelUntil)}.</p>
 
@@ -87,10 +87,10 @@ export function Booked({ trip }: { trip: Trip }) {
   const q = quote(stay)
   return (
     <>
-      <main className="min-h-0 flex-1 overflow-y-auto pb-8">
-        <img src="/photos/window-bed.jpg" alt="Bed set into a big window, with snow outside" className="aspect-square w-full object-cover" />
+      <main className="min-h-0 flex-1 overflow-y-auto pb-36">
+        <img src="/photos/window-bed.jpg" alt="Bed set into a big window, with snow outside" className="m-2 mb-0 aspect-square w-[calc(100%-1rem)] rounded-2xl object-cover" />
         <div className="px-5 pt-5">
-          <h1 className="font-heading text-[1.75rem] leading-tight font-semibold">You’re booked, Dana</h1>
+          <h1 className="font-heading text-[2.15rem] leading-tight">You’re booked, Dana</h1>
           <p className="mt-2 mb-4 text-[15px] leading-relaxed">
             The A-frame is yours, {range(stay)}, for {guestCount(guests)}. You paid {money(q.dueToday)} today. The other {money(q.dueLater)} is
             due {day(q.freeCancelUntil)}.

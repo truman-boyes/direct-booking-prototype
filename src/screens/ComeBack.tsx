@@ -17,14 +17,14 @@ function StillOpen({ trip }: { trip: Trip }) {
   const q = quote(stay)
   return (
     <>
-      <main className="min-h-0 flex-1 overflow-y-auto pb-8">
-        <img src="/photos/firepit.jpg" alt="Fire pit with two chairs between the trees" className="aspect-[16/10] w-full object-cover object-bottom" />
+      <main className="min-h-0 flex-1 overflow-y-auto pb-36">
+        <img src="/photos/firepit.jpg" alt="Fire pit with two chairs between the trees" className="m-2 mb-0 aspect-[16/10] w-[calc(100%-1rem)] rounded-2xl object-cover object-bottom" />
         <div className="px-5 pt-5">
-          <h1 className="font-heading text-[1.75rem] leading-tight font-semibold">Welcome back, Dana</h1>
+          <h1 className="font-heading text-[2.15rem] leading-tight">Welcome back, Dana</h1>
           <div className="mt-3">
             <Status>Same price as when you left</Status>
           </div>
-          <p className="font-heading mt-6 text-5xl font-semibold tracking-tight tabular-nums">{money(q.total)}</p>
+          <p className="font-heading mt-6 text-5xl tabular-nums">{money(q.total)}</p>
           <p className="mt-1 mb-6 text-[15px] text-muted-foreground">
             A-frame in the pines · {range(stay)}, {guestCount(guests)}
           </p>
@@ -55,8 +55,8 @@ function Taken({ trip }: { trip: Trip }) {
   const { stay, suggested, go } = trip
   return (
     <>
-      <main className="min-h-0 flex-1 overflow-y-auto px-5 pt-8 pb-8">
-        <h1 className="font-heading text-[1.75rem] leading-tight font-semibold">Someone booked {range(stay)}</h1>
+      <main className="min-h-0 flex-1 overflow-y-auto px-5 pt-8 pb-36">
+        <h1 className="font-heading text-[2.15rem] leading-tight">Someone booked {range(stay)}</h1>
         <p className="mt-2 text-[15px] leading-relaxed">
           You weren’t charged. The same home is still open for these stays, with every fee included.
         </p>

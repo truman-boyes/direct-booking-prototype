@@ -36,10 +36,10 @@ export function ShareSheet({ trip, onClose }: { trip: Trip; onClose: () => void 
         They’ll see the home, your dates{guests > 1 ? ', the full total and their share' : ' and the full total'}. They don’t need an
         account.
       </p>
-      <div className="mt-4 flex gap-4 rounded-2xl bg-muted p-3">
+      <div className="mt-4 flex gap-4 rounded-2xl bg-accent p-3">
         <img src="/photos/living.jpg" alt="" className="size-20 rounded-xl object-cover" />
         <div className="self-center">
-          <p className="font-heading text-lg font-medium">A-frame in the pines</p>
+          <p className="font-heading text-xl">A-frame in the pines</p>
           <p className="text-[15px]">{range(stay)}, {guestCount(guests)}</p>
           <p className="text-[15px]">{money(total)}{guests > 1 && `, or ${each.exact ? '' : 'about '}${money(each.amount)} each`}</p>
         </div>
