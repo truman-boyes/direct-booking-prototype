@@ -1,12 +1,12 @@
 import { ArrowLeft } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
-import { day, money, range } from '@/format'
+import { day, guestCount, money, range } from '@/format'
 import { PriceBar } from '@/parts/PriceBar'
 import { DueDates } from '@/parts/Receipt'
 import { Sheet } from '@/parts/Sheet'
 import { Status } from '@/parts/Status'
-import { GUESTS, quote, type Stay } from '@/pricing'
+import { quote, type Stay } from '@/pricing'
 import type { Trip } from '@/trip'
 
 const FIELDS = [
@@ -16,10 +16,15 @@ const FIELDS = [
 ]
 
 export function Checkout({ trip }: { trip: Trip }) {
-  const { stay, go } = trip
+  const { stay, guests, go } = trip
   const [paying, setPaying] = useState(false)
   const [missing, setMissing] = useState<string[]>([])
   const q = quote(stay)
+
+  const pay = () => {
+    trip.setSaved(false)
+    go('booked', stay, { replace: true })
+  }
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -42,7 +47,7 @@ export function Checkout({ trip }: { trip: Trip }) {
           <img src="/photos/living.jpg" alt="" className="size-20 rounded-xl object-cover" />
           <div className="self-center text-[15px]">
             <p className="font-heading text-lg font-medium">A-frame in the pines</p>
-            <p>{range(stay)}, {GUESTS} guests</p>
+            <p>{range(stay)}, {guestCount(guests)}</p>
             <p>{money(q.total)}, the same total as your quote</p>
           </div>
         </div>
@@ -75,7 +80,7 @@ export function Checkout({ trip }: { trip: Trip }) {
         <Button type="submit" form="booking" className="mt-6 h-12 w-full text-base">Choose payment</Button>
         <p className="mt-2 text-center text-sm text-muted-foreground">You won’t be charged yet.</p>
       </main>
-      {paying && <PaymentSheet stay={stay} onClose={() => setPaying(false)} onPay={() => go('booked', stay, { replace: true })} />}
+      {paying && <PaymentSheet stay={stay} onClose={() => setPaying(false)} onPay={pay} />}
     </>
   )
 }
@@ -116,7 +121,7 @@ function PaymentSheet({ stay, onClose, onPay }: { stay: Stay; onClose: () => voi
 }
 
 export function Booked({ trip }: { trip: Trip }) {
-  const { stay } = trip
+  const { stay, guests } = trip
   const q = quote(stay)
   return (
     <>
@@ -125,7 +130,7 @@ export function Booked({ trip }: { trip: Trip }) {
         <div className="px-5 pt-5">
           <h1 className="font-heading text-[1.75rem] leading-tight font-semibold">You’re booked, Dana</h1>
           <p className="mt-2 mb-4 text-[15px] leading-relaxed">
-            The A-frame is yours, {range(stay)}. You paid {money(q.dueToday)} today. The other {money(q.dueLater)} is
+            The A-frame is yours, {range(stay)}, for {guestCount(guests)}. You paid {money(q.dueToday)} today. The other {money(q.dueLater)} is
             due {day(q.freeCancelUntil)}.
           </p>
           <Status>Free to cancel until {day(q.freeCancelUntil)}</Status>
@@ -134,7 +139,7 @@ export function Booked({ trip }: { trip: Trip }) {
       <PriceBar
         title={money(q.total)}
         unit={`for ${q.nights} nights`}
-        detail={range(stay)}
+        detail={`${range(stay)} · ${guestCount(guests)}`}
         action="See home"
         onAction={() => trip.go('home')}
         note="The total never changed, from your quote to here."

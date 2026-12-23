@@ -15,3 +15,6 @@ export const money = (amount: number) =>
   amount.toLocaleString('en-US', {
     style: 'currency', currency: 'USD', minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
   })
+
+/** "2 guests", kept on one line. */
+export const guestCount = (guests: number) => `${guests}\u00a0${guests === 1 ? 'guest' : 'guests'}`

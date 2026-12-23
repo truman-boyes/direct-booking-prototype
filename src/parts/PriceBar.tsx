@@ -27,7 +27,7 @@ export function PriceBar({ title, unit, detail, onEdit, action, onAction, disabl
               <>
                 {' · '}
                 <button type="button" onClick={onEdit} className="-m-2 cursor-pointer p-2 font-medium text-foreground underline underline-offset-4">
-                  Edit<span className="sr-only"> dates</span>
+                  Edit<span className="sr-only"> dates and guests</span>
                 </button>
               </>
             )}

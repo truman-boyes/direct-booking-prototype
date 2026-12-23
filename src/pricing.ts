@@ -6,7 +6,9 @@ export interface Stay {
   end: string
 }
 
-export const GUESTS = 4
+/** The total is the same for any number of guests the home sleeps. */
+export const MAX_GUESTS = 4
+export const DEFAULT_GUESTS = 2
 export const MIN_NIGHTS = 2
 
 const FEES = { cleaning: 130, service: 60, damageProtection: 50 }
@@ -65,6 +67,12 @@ export function isOpen(stay: Stay, taken?: Stay | null): boolean {
 export const canCheckIn = (day: string, taken?: Stay | null) =>
   isOpen({ start: day, end: addDays(day, MIN_NIGHTS) }, taken)
 
+/** One guest's part of the total. Rounded to the dollar when it doesn't split to the cent. */
+export function share(total: number, guests: number) {
+  const exact = (total * 100) % guests === 0
+  return { amount: exact ? total / guests : Math.round(total / guests), exact }
+}
+
 export function quote({ start, end }: Stay) {
   const rates = nightsOf({ start, end }).map((night) => RATES[night] ?? WEEKDAY_RATE)
   const room = rates.reduce((sum, rate) => sum + rate, 0)
@@ -84,6 +92,5 @@ export function quote({ start, end }: Stay) {
     dueLater: Math.round((total - dueToday) * 100) / 100,
     /** The rest is due the same day free cancellation ends. */
     freeCancelUntil: addDays(start, -FREE_CANCEL_DAYS),
-    perPerson: total / GUESTS,
   }
 }

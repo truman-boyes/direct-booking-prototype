@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button'
-import { day, money, range } from '@/format'
+import { day, guestCount, money, range } from '@/format'
 import { NOT_CHARGED, PriceBar } from '@/parts/PriceBar'
 import { DueDates } from '@/parts/Receipt'
 import { Status } from '@/parts/Status'
@@ -13,7 +13,7 @@ export function ComeBack({ trip }: { trip: Trip }) {
 }
 
 function StillOpen({ trip }: { trip: Trip }) {
-  const { stay, go } = trip
+  const { stay, guests, go } = trip
   const q = quote(stay)
   return (
     <>
@@ -25,18 +25,23 @@ function StillOpen({ trip }: { trip: Trip }) {
             <Status>Same price as when you left</Status>
           </div>
           <p className="font-heading mt-6 text-5xl font-semibold tracking-tight tabular-nums">{money(q.total)}</p>
-          <p className="mt-1 mb-6 text-[15px] text-muted-foreground">A-frame in the pines · {range(stay)}</p>
+          <p className="mt-1 mb-6 text-[15px] text-muted-foreground">
+            A-frame in the pines · {range(stay)}, {guestCount(guests)}
+          </p>
           <DueDates stay={stay} />
           <p className="mt-4 text-[15px]">Free to cancel until {day(q.freeCancelUntil)}.</p>
           <Button variant="outline" className="mt-6 h-12 w-full text-base" onClick={() => go('quote')}>
             See the full quote
           </Button>
+          <button type="button" onClick={() => go('home')} className="mx-auto mt-2 block cursor-pointer px-3 py-2 text-[15px] font-medium underline underline-offset-4">
+            See the home
+          </button>
         </div>
       </main>
       <PriceBar
         title={money(q.total)}
         unit={`for ${q.nights} nights`}
-        detail={range(stay)}
+        detail={`${range(stay)} · ${guestCount(guests)}`}
         onEdit={() => go('dates')}
         action="Continue"
         onAction={() => go('checkout')}

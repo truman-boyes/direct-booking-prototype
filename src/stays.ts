@@ -85,6 +85,11 @@ const LISTED: Listed[] = [
   },
 ]
 
+/** Newest first. */
+export const ALL_REVIEWS = LISTED.flatMap((stay) => stay.reviews).sort(
+  (a, b) => Date.parse(`1 ${b.who.split(', ')[1]}`) - Date.parse(`1 ${a.who.split(', ')[1]}`),
+)
+
 /** Every suggested stay that's still open, highest total first. */
 export function suggestedStays(taken?: Stay | null): Suggestion[] {
   const open = LISTED.filter((stay) => isOpen(stay, taken)).sort((a, b) => a.popularity - b.popularity)

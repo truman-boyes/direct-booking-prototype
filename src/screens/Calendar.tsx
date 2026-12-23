@@ -1,8 +1,8 @@
-import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, ChevronRight, Minus, Plus } from 'lucide-react'
 import { useState } from 'react'
-import { day, longDay, money, monthName, range } from '@/format'
+import { day, guestCount, longDay, money, monthName, range } from '@/format'
 import { NOT_CHARGED, PriceBar } from '@/parts/PriceBar'
-import { addDays, canCheckIn, isOpen, MIN_NIGHTS, MONTHS, quote } from '@/pricing'
+import { addDays, canCheckIn, isOpen, MAX_GUESTS, MIN_NIGHTS, MONTHS, quote } from '@/pricing'
 import type { Trip } from '@/trip'
 
 function daysOf(month: string): string[] {
@@ -12,7 +12,7 @@ function daysOf(month: string): string[] {
 }
 
 export function Calendar({ trip }: { trip: Trip }) {
-  const { stay, taken, go } = trip
+  const { stay, guests, taken, go, setGuests } = trip
   const [month, setMonth] = useState(MONTHS.indexOf(stay.start.slice(0, 7)))
   /** Set while the guest has a check-in but no checkout. */
   const [checkIn, setCheckIn] = useState<string | null>(null)
@@ -46,14 +46,29 @@ export function Calendar({ trip }: { trip: Trip }) {
           </p>
         </div>
 
-        <div className="mt-5 flex items-center justify-between">
-          <MonthButton label="Earlier month" disabled={month === 0} onClick={() => setMonth(month - 1)}>
+        <div className="mt-5 flex items-center justify-between rounded-2xl bg-muted py-2 pr-2 pl-4">
+          <div>
+            <p className="font-medium" aria-live="polite">{guestCount(guests)}</p>
+            <p className="text-sm text-muted-foreground">Sleeps {MAX_GUESTS}. Same total for any number.</p>
+          </div>
+          <div className="flex">
+            <RoundButton label="One less guest" disabled={guests === 1} onClick={() => setGuests(guests - 1)}>
+              <Minus className="size-5" />
+            </RoundButton>
+            <RoundButton label="One more guest" disabled={guests === MAX_GUESTS} onClick={() => setGuests(guests + 1)}>
+              <Plus className="size-5" />
+            </RoundButton>
+          </div>
+        </div>
+
+        <div className="mt-4 flex items-center justify-between">
+          <RoundButton label="Earlier month" disabled={month === 0} onClick={() => setMonth(month - 1)}>
             <ChevronLeft className="size-5" />
-          </MonthButton>
+          </RoundButton>
           <h2 className="font-heading text-lg font-medium" aria-live="polite">{monthName(MONTHS[month])}</h2>
-          <MonthButton label="Later month" disabled={month === MONTHS.length - 1} onClick={() => setMonth(month + 1)}>
+          <RoundButton label="Later month" disabled={month === MONTHS.length - 1} onClick={() => setMonth(month + 1)}>
             <ChevronRight className="size-5" />
-          </MonthButton>
+          </RoundButton>
         </div>
 
         <div className="mt-2 grid grid-cols-7 gap-y-1 text-center">
@@ -112,7 +127,7 @@ export function Calendar({ trip }: { trip: Trip }) {
         <PriceBar
           title={money(total)}
           unit={`for ${nights} nights`}
-          detail={range(stay)}
+          detail={`${range(stay)} · ${guestCount(guests)}`}
           action="Reserve"
           onAction={() => go('quote')}
           note={NOT_CHARGED}
@@ -122,12 +137,12 @@ export function Calendar({ trip }: { trip: Trip }) {
   )
 }
 
-function MonthButton({ label, ...props }: { label: string } & React.ComponentProps<'button'>) {
+function RoundButton({ label, ...props }: { label: string } & React.ComponentProps<'button'>) {
   return (
     <button
       type="button"
       aria-label={label}
-      className="grid size-11 cursor-pointer place-items-center rounded-full hover:bg-muted disabled:cursor-default disabled:opacity-30"
+      className="grid size-11 cursor-pointer place-items-center rounded-full hover:bg-foreground/8 disabled:cursor-default disabled:opacity-30"
       {...props}
     />
   )

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { addDays, canCheckIn, isOpen, quote } from './pricing'
+import { addDays, canCheckIn, isOpen, quote, share } from './pricing'
 import { cardStays, mostBooked, suggestedStays } from './stays'
 
 const main = { start: '2027-03-12', end: '2027-03-15' }
@@ -7,8 +7,14 @@ const main = { start: '2027-03-12', end: '2027-03-15' }
 test('the main stay matches the plan', () => {
   expect(quote(main)).toMatchObject({
     nights: 3, nightlyRate: 180, room: 540, taxes: 70, total: 850,
-    dueToday: 255, dueLater: 595, perPerson: 212.5, freeCancelUntil: '2027-02-26',
+    dueToday: 255, dueLater: 595, freeCancelUntil: '2027-02-26',
   })
+})
+
+test('shares split to the cent, or say they are rounded', () => {
+  expect(share(850, 4)).toEqual({ amount: 212.5, exact: true })
+  expect(share(850, 3)).toEqual({ amount: 283, exact: false })
+  expect(share(850, 1)).toEqual({ amount: 850, exact: true })
 })
 
 test('every open stay adds up, at any length', () => {
