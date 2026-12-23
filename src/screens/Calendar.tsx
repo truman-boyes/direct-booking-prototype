@@ -78,10 +78,11 @@ export function Calendar({ trip }: { trip: Trip }) {
               ? d === checkIn || (d > checkIn && isOpen({ start: checkIn, end: d }, taken))
               : canCheckIn(d, taken)
             const role = isStart ? ', your check-in' : isEnd ? ', your checkout' : ''
+            // The band starts and ends at the middle of the circles, so it never shows past them.
             return (
               <span
                 key={d}
-                className={`${inside ? 'bg-stay' : ''} ${isStart && !checkIn ? 'rounded-l-full bg-stay' : ''} ${isEnd ? 'rounded-r-full bg-stay' : ''}`}
+                className={`${inside ? 'bg-stay' : ''} ${isStart && !checkIn ? 'bg-linear-to-r from-transparent from-50% to-stay to-50%' : ''} ${isEnd ? 'bg-linear-to-l from-transparent from-50% to-stay to-50%' : ''}`}
               >
                 <button
                   type="button"
@@ -90,7 +91,7 @@ export function Calendar({ trip }: { trip: Trip }) {
                   aria-label={`${longDay(d)}${role}${open ? '' : ', not open'}`}
                   className={`mx-auto grid size-11 place-items-center rounded-full text-base tabular-nums ${
                     isStart || isEnd
-                      ? 'bg-background font-medium ring-2 ring-picked ring-inset'
+                      ? 'bg-stay font-medium ring-2 ring-picked ring-inset'
                       : open || inside
                         ? 'hover:bg-stay'
                         : 'text-muted-foreground/60 line-through'
