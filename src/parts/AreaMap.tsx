@@ -14,7 +14,7 @@ export function AreaMap() {
       <circle cx="132" cy="78" r="30" className="fill-primary/20" />
       <circle cx="132" cy="78" r="8" className="fill-primary" stroke="#fff" strokeWidth="3" />
       <g className="fill-foreground font-sans" fontSize="13">
-        <text x="262" y="84" fontWeight="600">Juniper Creek</text>
+        <text x="338" y="84" textAnchor="end" fontWeight="600" stroke="#e3f0ec" strokeWidth="4" paintOrder="stroke">Juniper Creek</text>
         <text x="256" y="22" fontSize="12">Bell Lake</text>
       </g>
     </svg>
