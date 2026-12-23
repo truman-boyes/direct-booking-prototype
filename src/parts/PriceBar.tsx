@@ -8,12 +8,11 @@ interface Props {
   action: string
   onAction?: () => void
   disabled?: boolean
-  form?: string
   note: string
 }
 
-/** The one bar at the bottom of every screen. Only the words change. */
-export function PriceBar({ title, unit, detail, onEdit, action, onAction, disabled, form, note }: Props) {
+/** The bar for screens where the total could scroll out of sight. The quote and checkout don’t use it. */
+export function PriceBar({ title, unit, detail, onEdit, action, onAction, disabled, note }: Props) {
   return (
     <footer className="shrink-0 border-t bg-background px-5 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
       <div className="flex items-center justify-between gap-3">
@@ -35,8 +34,7 @@ export function PriceBar({ title, unit, detail, onEdit, action, onAction, disabl
           </p>
         </div>
         <Button
-          type={form ? 'submit' : 'button'}
-          form={form}
+          type="button"
           onClick={onAction}
           disabled={disabled}
           className="h-12 min-w-28 px-6 text-base"

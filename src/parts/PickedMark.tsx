@@ -4,9 +4,5 @@ import { Check } from 'lucide-react'
 export const PICKED = 'bg-primary/6 ring-2 ring-primary ring-inset'
 
 export function PickedMark() {
-  return (
-    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
-      <Check className="size-4" aria-hidden />
-    </span>
-  )
+  return <Check className="size-5 shrink-0 text-primary" strokeWidth={1.75} aria-hidden />
 }

@@ -1,10 +1,12 @@
 import { ArrowLeft } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
+import { Button } from '@/components/ui/button'
 import { day, money, range } from '@/format'
 import { PriceBar } from '@/parts/PriceBar'
 import { DueDates } from '@/parts/Receipt'
+import { Sheet } from '@/parts/Sheet'
 import { Status } from '@/parts/Status'
-import { GUESTS, quote } from '@/pricing'
+import { GUESTS, quote, type Stay } from '@/pricing'
 import type { Trip } from '@/trip'
 
 const FIELDS = [
@@ -15,6 +17,7 @@ const FIELDS = [
 
 export function Checkout({ trip }: { trip: Trip }) {
   const { stay, go } = trip
+  const [paying, setPaying] = useState(false)
   const [missing, setMissing] = useState<string[]>([])
   const q = quote(stay)
 
@@ -24,7 +27,7 @@ export function Checkout({ trip }: { trip: Trip }) {
     const empty = FIELDS.filter(({ name }) => !String(data.get(name)).trim()).map(({ name }) => name)
     setMissing(empty)
     if (empty.length) (e.currentTarget.elements.namedItem(empty[0]) as HTMLInputElement).focus()
-    else go('booked', stay, { replace: true })
+    else setPaying(true)
   }
 
   return (
@@ -68,17 +71,47 @@ export function Checkout({ trip }: { trip: Trip }) {
         <h2 className="font-heading mt-8 mb-3 text-lg font-medium">When you pay</h2>
         <DueDates stay={stay} />
         <p className="mt-4 text-[15px]">Free to cancel until {day(q.freeCancelUntil)}.</p>
-        <p className="mt-6 text-sm text-muted-foreground">This is a prototype. There’s no card, and nothing you type is saved or sent.</p>
+
+        <Button type="submit" form="booking" className="mt-6 h-12 w-full text-base">Choose payment</Button>
+        <p className="mt-2 text-center text-sm text-muted-foreground">You won’t be charged yet.</p>
       </main>
-      <PriceBar
-        title={money(q.total)}
-        unit={`for ${q.nights} nights`}
-        detail={range(stay)}
-        action={`Pay ${money(q.dueToday)}`}
-        form="booking"
-        note={`You’ll be charged ${money(q.dueToday)} now and ${money(q.dueLater)} on ${day(q.freeCancelUntil)}.`}
-      />
+      {paying && <PaymentSheet stay={stay} onClose={() => setPaying(false)} onPay={() => go('booked', stay, { replace: true })} />}
     </>
+  )
+}
+
+const METHODS = ['Credit or debit card', 'Apple Pay', 'Google Pay']
+
+function PaymentSheet({ stay, onClose, onPay }: { stay: Stay; onClose: () => void; onPay: () => void }) {
+  const [method, setMethod] = useState(METHODS[0])
+  const q = quote(stay)
+  return (
+    <Sheet
+      title="Choose payment"
+      onClose={onClose}
+      footer={
+        <>
+          <div className="grid grid-cols-2 gap-3">
+            <Button variant="outline" className="h-12 text-base" onClick={onClose}>Cancel</Button>
+            <Button className="h-12 text-base" onClick={onPay}>Pay {money(q.dueToday)}</Button>
+          </div>
+          <p className="mt-3 text-sm text-muted-foreground">
+            You’ll be charged {money(q.dueToday)} now and {money(q.dueLater)} on {day(q.freeCancelUntil)}.
+          </p>
+        </>
+      }
+    >
+      <fieldset>
+        <legend className="sr-only">Payment method</legend>
+        {METHODS.map((name) => (
+          <label key={name} className="flex min-h-13 cursor-pointer items-center gap-3 text-base">
+            <input type="radio" name="method" checked={method === name} onChange={() => setMethod(name)} className="size-5 accent-primary" />
+            {name}
+          </label>
+        ))}
+      </fieldset>
+      <p className="mt-2 text-sm text-muted-foreground">This is a prototype. Nothing is charged, saved or sent.</p>
+    </Sheet>
   )
 }
 

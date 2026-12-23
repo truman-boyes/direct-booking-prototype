@@ -2,10 +2,8 @@ import { ArrowLeft, Share } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { day, money, range } from '@/format'
-import { NOT_CHARGED, PriceBar } from '@/parts/PriceBar'
 import { DueDates, Receipt } from '@/parts/Receipt'
 import { Sheet } from '@/parts/Sheet'
-import { Status } from '@/parts/Status'
 import { GUESTS, quote } from '@/pricing'
 import { linkTo, type Trip } from '@/trip'
 
@@ -26,12 +24,14 @@ export function Quote({ trip }: { trip: Trip }) {
           </button>
         </div>
 
-        <h1 className="font-heading mt-3 text-xl font-medium">{range(stay)}, {GUESTS} guests</h1>
+        <div className="mt-3 flex items-baseline justify-between gap-3">
+          <h1 className="font-heading text-xl font-medium">{range(stay)}, {GUESTS} guests</h1>
+          <button type="button" onClick={() => go('dates')} className="-m-2 cursor-pointer p-2 text-[15px] font-medium underline underline-offset-4">
+            Edit<span className="sr-only"> dates</span>
+          </button>
+        </div>
         <p className="font-heading mt-1 text-7xl font-semibold tracking-tight tabular-nums">{money(q.total)}</p>
         <p className="mt-2 text-[15px] text-muted-foreground">Everything included. Best price when you book direct.</p>
-        <div className="mt-4">
-          <Status>Open for your dates, checked just now</Status>
-        </div>
 
         <h2 className="font-heading mt-8 mb-3 text-lg font-medium">What’s in the price</h2>
         <Receipt stay={stay} />
@@ -41,17 +41,10 @@ export function Quote({ trip }: { trip: Trip }) {
         <p className="mt-4 text-[15px]">
           <strong className="font-semibold">Free to cancel until {day(q.freeCancelUntil)}.</strong> You get everything back.
         </p>
-      </main>
 
-      <PriceBar
-        title={money(q.total)}
-        unit={`for ${q.nights} nights`}
-        detail={range(stay)}
-        onEdit={() => go('dates')}
-        action="Check out"
-        onAction={() => go('checkout')}
-        note={NOT_CHARGED}
-      />
+        <Button className="mt-6 h-12 w-full text-base" onClick={() => go('checkout')}>Continue</Button>
+        <p className="mt-2 text-center text-sm text-muted-foreground">You won’t be charged yet.</p>
+      </main>
       {sharing && <ShareSheet trip={trip} onClose={() => setSharing(false)} />}
     </>
   )

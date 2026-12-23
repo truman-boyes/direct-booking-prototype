@@ -1,7 +1,6 @@
 import { day, money, range } from '@/format'
 import { PriceBar } from '@/parts/PriceBar'
 import { Receipt } from '@/parts/Receipt'
-import { Status } from '@/parts/Status'
 import { GUESTS, quote } from '@/pricing'
 import type { Trip } from '@/trip'
 
@@ -21,9 +20,6 @@ export function Friend({ trip }: { trip: Trip }) {
             <span className="text-[15px]"> each</span>
           </p>
           <p className="mt-1 text-[15px] text-muted-foreground">That’s {money(q.total)} split {GUESTS} ways, with every fee in.</p>
-          <div className="mt-4">
-            <Status>Still open, checked just now</Status>
-          </div>
 
           <h2 className="font-heading mt-8 mb-3 text-lg font-medium">What’s in the price</h2>
           <Receipt stay={stay} />

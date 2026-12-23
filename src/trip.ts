@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { isOpen, sameStay, type Stay } from './pricing'
-import { cardStays, mostBooked, suggestedStays } from './stays'
+import { isOpen, type Stay } from './pricing'
+import { mostBooked, suggestedStays } from './stays'
 
 export type Screen = 'home' | 'dates' | 'quote' | 'friend' | 'back' | 'checkout' | 'booked'
 const SCREENS: Screen[] = ['home', 'dates', 'quote', 'friend', 'back', 'checkout', 'booked']
@@ -11,13 +11,11 @@ interface Place {
 }
 
 interface Memory {
-  /** Dates the guest picked in the calendar. */
-  own: Stay | null
   /** Dates someone else booked in the meantime. */
   taken: Stay | null
 }
 
-const EMPTY: Memory = { own: null, taken: null }
+const EMPTY: Memory = { taken: null }
 const KEY = 'trip'
 
 function loadMemory(): Memory {
@@ -68,14 +66,6 @@ export function useTrip() {
     }
   }, [memory.taken])
 
-  // Dates that aren't a suggested stay must be the guest's own, even if they came from a link.
-  const suggested = suggestedStays(memory.taken)
-  const isSuggested = suggested.some((s) => sameStay(s, place.stay))
-  const own = !isSuggested && isOpen(place.stay, memory.taken) ? place.stay : memory.own
-  useEffect(() => {
-    if (!sameStay(own, memory.own)) setMemory((m) => ({ ...m, own }))
-  }, [own, memory.own])
-
   const go = (screen: Screen, stay: Stay = place.stay, { replace = false } = {}) => {
     const clean = { start: stay.start, end: stay.end }
     history[replace ? 'replaceState' : 'pushState'](null, '', linkTo(screen, clean))
@@ -84,22 +74,16 @@ export function useTrip() {
 
   return {
     ...place,
-    own: own && isOpen(own, memory.taken) ? own : null,
     taken: memory.taken,
-    suggested,
+    suggested: suggestedStays(memory.taken),
     go,
-    /** Dates picked in the calendar get their own card, unless one of the cards already has them. */
-    chooseOwn(stay: Stay) {
-      if (!cardStays(suggested).some((s) => sameStay(s, stay))) setMemory((m) => ({ ...m, own: stay }))
-      go('dates', stay, { replace: true })
-    },
     startOver() {
       setMemory(EMPTY)
       history.pushState(null, '', '#/home')
       setPlace({ screen: 'home', stay: defaultStay(null) })
     },
     comeBack(datesTaken: boolean) {
-      setMemory((m) => ({ ...m, taken: datesTaken ? place.stay : null }))
+      setMemory({ taken: datesTaken ? place.stay : null })
       go('back')
     },
   }

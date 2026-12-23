@@ -20,12 +20,11 @@ const PHOTOS = [
 ]
 
 export function Listing({ trip }: { trip: Trip }) {
-  const { stay, own, suggested, go } = trip
+  const { stay, suggested, go } = trip
   const [photo, setPhoto] = useState(1)
   const [showAll, setShowAll] = useState(false)
   const [reviews, setReviews] = useState<Suggestion | null>(null)
   const { total, nights } = quote(stay)
-  const onOwn = sameStay(own, stay)
 
   return (
     <>
@@ -53,7 +52,6 @@ export function Listing({ trip }: { trip: Trip }) {
         </div>
 
         <StayCards
-          own={own}
           suggestions={cardStays(suggested)}
           picked={stay}
           onPick={(next) => go('home', next, { replace: true })}
@@ -64,15 +62,9 @@ export function Listing({ trip }: { trip: Trip }) {
           <button type="button" onClick={() => setShowAll(true)} className="mx-auto cursor-pointer px-3 py-2 text-[15px] font-medium underline underline-offset-4">
             View all suggested stays
           </button>
-          {own && !onOwn ? (
-            <Button variant="outline" className="h-12 text-base" onClick={() => go('home', own, { replace: true })}>
-              Back to your dates, {range(own)}
-            </Button>
-          ) : (
-            <Button variant="outline" className="h-12 text-base" onClick={() => go('dates')}>
-              {own ? 'Change your dates' : 'Choose your own dates'}
-            </Button>
-          )}
+          <Button variant="outline" className="h-12 text-base" onClick={() => go('dates')}>
+            Choose your own dates
+          </Button>
         </div>
 
         <div className="grid gap-5 px-5 pt-9">

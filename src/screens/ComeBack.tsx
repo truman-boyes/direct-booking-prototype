@@ -22,7 +22,7 @@ function StillOpen({ trip }: { trip: Trip }) {
         <div className="px-5 pt-5">
           <h1 className="font-heading text-[1.75rem] leading-tight font-semibold">Welcome back, Dana</h1>
           <div className="mt-3">
-            <Status>Same price, still open. Checked just now.</Status>
+            <Status>Same price as when you left</Status>
           </div>
           <p className="font-heading mt-6 text-5xl font-semibold tracking-tight tabular-nums">{money(q.total)}</p>
           <p className="mt-1 mb-6 text-[15px] text-muted-foreground">A-frame in the pines · {range(stay)}</p>
@@ -38,7 +38,7 @@ function StillOpen({ trip }: { trip: Trip }) {
         unit={`for ${q.nights} nights`}
         detail={range(stay)}
         onEdit={() => go('dates')}
-        action="Check out"
+        action="Continue"
         onAction={() => go('checkout')}
         note={NOT_CHARGED}
       />

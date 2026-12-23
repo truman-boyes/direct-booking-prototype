@@ -27,7 +27,7 @@ export function Calendar({ trip }: { trip: Trip }) {
       return
     }
     setCheckIn(null)
-    trip.chooseOwn({ start: checkIn, end: d })
+    go('dates', { start: checkIn, end: d }, { replace: true })
   }
 
   return (
@@ -97,7 +97,7 @@ export function Calendar({ trip }: { trip: Trip }) {
         <p className="mt-5 text-[15px] leading-relaxed">
           {checkIn
             ? 'Why no price yet? Some fees are charged once per stay, so the total depends on how long you stay.'
-            : `Crossed-out days aren’t open for check-in. Stays are ${MIN_NIGHTS} nights or more. Checked just now.`}
+            : `Crossed-out days aren’t open for check-in. Stays are ${MIN_NIGHTS} nights or more.`}
         </p>
         {checkIn && (
           <button type="button" onClick={() => setCheckIn(null)} className="-ml-2 mt-1 cursor-pointer px-2 py-2 text-[15px] font-medium underline underline-offset-4">
