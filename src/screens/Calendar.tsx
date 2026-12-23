@@ -90,9 +90,9 @@ export function Calendar({ trip }: { trip: Trip }) {
                   aria-label={`${longDay(d)}${role}${open ? '' : ', not open'}`}
                   className={`mx-auto grid size-11 place-items-center rounded-full text-base tabular-nums ${
                     isStart || isEnd
-                      ? 'bg-primary font-medium text-primary-foreground'
+                      ? 'bg-background font-medium ring-2 ring-picked ring-inset'
                       : open || inside
-                        ? 'hover:bg-primary/15'
+                        ? 'hover:bg-stay'
                         : 'text-muted-foreground/60 line-through'
                   } ${open ? 'cursor-pointer font-medium' : ''}`}
                 >

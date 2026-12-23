@@ -17,10 +17,12 @@
     --primary-foreground: #fff;
     --secondary: oklch(0.967 0.001 286.375);
     --secondary-foreground: oklch(0.21 0.006 285.885);
-    --muted: #f3f8fc;
+    --muted: oklch(0.963 0.002 197.1);
     --muted-foreground: #5c614b;
     --accent: rgb(170 209 238 / 0.2);
     --accent-foreground: #25290f;
+    /* A darker version of the accent blue, for the outline and check on whatever is picked. */
+    --picked: #3d7ba8;
     /* The nights between check-in and checkout. */
     --stay: rgb(170 209 238 / 0.36);
     --destructive: oklch(0.577 0.245 27.325);
@@ -100,6 +102,7 @@
     --color-accent-foreground: var(--accent-foreground);
     --color-accent: var(--accent);
     --color-stay: var(--stay);
+    --color-picked: var(--picked);
     --color-muted-foreground: var(--muted-foreground);
     --color-muted: var(--muted);
     --color-secondary-foreground: var(--secondary-foreground);
@@ -153,15 +156,14 @@
   }
 }
 
-/* The bar floats over a mostly white page, so clear glass would look like paper.
-   A blue tint and a bright rim make it read as glass. */
+/* Clearer than the photo buttons, so you can see the page blur as it passes under the bar. */
 @utility glass-bar {
-  background: linear-gradient(160deg, rgb(190 215 232 / 0.5), rgb(222 232 226 / 0.42));
-  backdrop-filter: blur(14px) saturate(1.8);
+  background: rgb(255 255 255 / 0.4);
+  backdrop-filter: blur(12px) saturate(1.4);
   border: 1px solid rgb(255 255 255 / 0.8);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 8px 30px rgb(37 41 15 / 0.18);
   @media (prefers-reduced-transparency: reduce) {
-    background: #eaf1f3;
+    background: #fff;
     backdrop-filter: none;
   }
 }
