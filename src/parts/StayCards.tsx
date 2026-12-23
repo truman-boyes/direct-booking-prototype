@@ -74,7 +74,6 @@ export function StayCards({ suggestions, picked, onPick, onReviews }: Props) {
                   <span className="text-sm"> for {nights} nights</span>
                 </span>
               </button>
-              <p className="mt-2 text-[15px] leading-snug">{card.reason}</p>
               <p className="mt-2 text-sm leading-snug text-muted-foreground">
                 {card.summary}{' '}
                 <button
