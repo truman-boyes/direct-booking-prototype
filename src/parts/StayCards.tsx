@@ -44,7 +44,8 @@ export function StayCards({ suggestions, picked, onPick, onReviews }: Props) {
   }
 
   return (
-    <section aria-label="Suggested stays">
+    <section aria-labelledby="open-stays">
+      <h2 id="open-stays" className="font-heading mb-2 px-5 text-xl">Open stays</h2>
       <div
         ref={track}
         onScroll={onScroll}
